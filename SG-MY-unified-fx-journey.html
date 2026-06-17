@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — SG-MY unified app prototype</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.4.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#F1EFE8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px;color:#2C2C2A}
+.intro{max-width:720px;text-align:center;margin-bottom:18px}
+.intro h1{font-size:22px;font-weight:500;margin-bottom:8px;color:#2C2C2A}
+.intro p{font-size:14px;color:#5F5E5A;line-height:1.6}
+.hint{display:inline-block;margin-top:10px;padding:6px 14px;background:#F4F0FF;color:#A100FF;border-radius:14px;font-size:12px;font-weight:500}
+
+.proto-wrap{display:flex;flex-direction:column;align-items:center;padding:6px 0}
+.step-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px}
+.step-dot{width:8px;height:8px;border-radius:50%;background:#D3D1C7;cursor:pointer;transition:background 0.2s;border:none;padding:0}
+.step-dot.active{background:#A100FF}
+.step-label{font-size:12px;color:#888780;margin-left:8px}
+
+.phone{width:340px;background:#FAFAFA;border:1.5px solid #B4B2A9;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;height:720px;position:relative}
+.status{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 4px;font-size:11px;font-weight:400;color:#5F5E5A;background:#FAFAFA;flex-shrink:0}
+.status-icons{display:flex;gap:5px;align-items:center;font-size:13px}
+.screen{flex:1;padding:6px 18px 16px;overflow-y:auto;display:none}
+.screen.active{display:block}
+.screen::-webkit-scrollbar{width:0}
+
+h2.title{font-size:17px;font-weight:500;margin:6px 0 4px;color:#2C2C2A}
+.subtitle{font-size:12px;color:#888780;margin-bottom:14px;line-height:1.5}
+
+/* HOME */
+.greet-row{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.greet{display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:#F4F0FF;color:#A100FF;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:13px;border:0.5px solid #D3D1C7}
+.greet-text-sm{font-size:11px;color:#888780;line-height:1.2}
+.greet-text-lg{font-size:14px;font-weight:500;color:#2C2C2A}
+.icon-btn{background:none;border:none;padding:6px;cursor:pointer;color:#5F5E5A;font-size:20px}
+
+.hero{margin-top:14px;padding:16px;background:#fff;border:0.5px solid #D3D1C7;border-radius:10px}
+.hero-label{font-size:10px;color:#888780;letter-spacing:0.4px}
+.hero-num{font-size:24px;font-weight:500;color:#2C2C2A;margin-top:4px}
+.hero-delta{display:flex;align-items:center;gap:4px;font-size:11px;margin-top:6px;color:#A100FF}
+
+.acct-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acct-mini-card{padding:11px;background:#fff;border:0.5px solid #D3D1C7;border-radius:10px}
+.acct-mini-label{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:500;color:#5F5E5A;letter-spacing:0.4px}
+.acct-mini-amt{font-size:16px;font-weight:500;margin-top:4px;color:#2C2C2A}
+.acct-mini-sub{font-size:10px;color:#888780;margin-top:1px}
+
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.quick-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;cursor:pointer}
+.quick-icon{width:42px;height:42px;border-radius:50%;background:#fff;color:#5F5E5A;display:flex;align-items:center;justify-content:center;font-size:18px;border:0.5px solid #D3D1C7}
+.quick-btn:hover .quick-icon{background:#F4F0FF;color:#A100FF;border-color:#A100FF}
+.quick-label{font-size:11px;color:#5F5E5A}
+
+.insight{margin-top:14px;padding:12px 14px;background:#F4F0FF;border:0.5px solid #A100FF;border-radius:10px}
+.insight-label{display:flex;align-items:center;gap:5px;font-size:10px;color:#A100FF;font-weight:500;letter-spacing:0.4px}
+.insight-text{font-size:12px;color:#2C2C2A;margin-top:5px;line-height:1.45}
+.insight-link{font-size:11px;color:#A100FF;font-weight:500;cursor:pointer;display:inline-block;margin-top:6px;text-decoration:none}
+
+.activity-head{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.activity-head h3{font-size:13px;font-weight:500;margin:0;color:#2C2C2A}
+.activity-link{font-size:11px;color:#888780;text-decoration:none}
+.txn{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid #D3D1C7}
+.txn:last-child{border-bottom:none}
+.txn-icon{width:30px;height:30px;border-radius:50%;background:#fff;color:#5F5E5A;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;border:0.5px solid #D3D1C7}
+.txn-body{flex:1;min-width:0}
+.txn-name{font-size:12px;font-weight:500;color:#2C2C2A}
+.txn-time{font-size:10px;color:#888780;margin-top:1px}
+.txn-amt{font-size:12px;font-weight:500;color:#2C2C2A}
+.txn-amt.pos{color:#A100FF}
+
+/* ACCOUNTS */
+.chip-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+.chip{display:inline-block;padding:5px 11px;border-radius:14px;font-size:11px;font-weight:500;border:0.5px solid #D3D1C7;background:#fff;cursor:pointer;color:#5F5E5A;flex-shrink:0;font-family:inherit}
+.chip.on{background:#A100FF;color:#fff;border-color:#A100FF}
+
+.acct{display:flex;align-items:center;gap:12px;padding:13px;background:#fff;border:0.5px solid #D3D1C7;border-radius:10px;margin-bottom:8px;cursor:pointer;transition:border-color 0.15s}
+.acct:hover{border-color:#A100FF}
+.acct-icon{width:36px;height:36px;border-radius:8px;background:#FAFAFA;color:#5F5E5A;display:flex;align-items:center;justify-content:center;font-size:17px;border:0.5px solid #D3D1C7}
+.acct-body{flex:1}
+.acct-name{font-size:12px;font-weight:500;color:#2C2C2A}
+.acct-sub{font-size:10px;color:#888780;margin-top:1px}
+.acct-amt{text-align:right}
+.acct-amt-num{font-size:13px;font-weight:500;color:#2C2C2A}
+.add-btn{width:100%;padding:11px;border:0.5px dashed #B4B2A9;background:transparent;border-radius:10px;font-size:12px;color:#5F5E5A;cursor:pointer;margin-top:6px;font-family:inherit}
+
+/* MOVE */
+.transfer-card{padding:12px;background:#fff;border:0.5px solid #D3D1C7;border-radius:10px}
+.transfer-label{font-size:10px;color:#888780;letter-spacing:0.4px;font-weight:500}
+.transfer-row{display:flex;align-items:center;gap:10px;margin-top:6px}
+.transfer-icon{width:30px;height:30px;border-radius:6px;background:#FAFAFA;color:#5F5E5A;display:flex;align-items:center;justify-content:center;font-size:15px;border:0.5px solid #D3D1C7}
+.transfer-name{font-size:12px;font-weight:500;color:#2C2C2A}
+.transfer-avail{font-size:10px;color:#888780;margin-top:1px}
+.transfer-arrow{display:flex;justify-content:center;margin:6px 0}
+.transfer-arrow-icon{width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:#5F5E5A;font-size:14px;border:0.5px solid #D3D1C7}
+
+.amt-card{padding:14px;background:#fff;border:0.5px solid #D3D1C7;border-radius:10px;margin-top:12px}
+.amt-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.amt-sm{font-size:11px;color:#888780}
+.amt-input-row{display:flex;align-items:baseline;gap:6px}
+.amt-prefix{font-size:22px;font-weight:500;color:#888780}
+.fx-input{flex:1;border:none;background:transparent;font-size:22px;font-weight:500;text-align:right;color:#2C2C2A;font-family:inherit;outline:none;padding:0;min-width:0}
+.amt-divider{border-top:0.5px solid #D3D1C7;margin:12px 0 8px}
+.amt-receive{font-size:20px;font-weight:500;color:#A100FF}
+
+.rate-card{margin-top:10px;padding:11px 14px;background:#F4F0FF;border:0.5px solid #A100FF;border-radius:10px}
+.rate-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#5F5E5A}
+.rate-num{font-weight:500;color:#A100FF}
+.rate-sub{display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-top:4px;color:#5F5E5A}
+
+.lock-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#fff;border:0.5px solid #D3D1C7;border-radius:10px;margin-top:10px}
+.lock-title{font-size:12px;font-weight:500;color:#2C2C2A}
+.lock-sub{font-size:10px;color:#888780;margin-top:1px}
+.toggle{width:32px;height:18px;background:#D3D1C7;border-radius:9px;position:relative;cursor:pointer}
+.toggle-dot{width:14px;height:14px;background:#fff;border-radius:50%;position:absolute;left:2px;top:2px;border:0.5px solid #B4B2A9}
+
+.cta{width:100%;padding:13px;background:#A100FF;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;margin-top:14px;font-family:inherit}
+.cta:hover{background:#8800D8}
+
+/* PLAN */
+.plan{padding:13px;background:#fff;border:0.5px solid #D3D1C7;border-radius:10px;margin-bottom:8px;cursor:pointer;transition:border-color 0.15s}
+.plan:hover{border-color:#A100FF}
+.plan-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.plan-icon{width:32px;height:32px;border-radius:8px;background:#FAFAFA;color:#5F5E5A;display:flex;align-items:center;justify-content:center;font-size:17px;border:0.5px solid #D3D1C7}
+.plan-body{flex:1}
+.plan-name{font-size:12px;font-weight:500;color:#2C2C2A}
+.plan-desc{font-size:10px;color:#888780;line-height:1.4;margin-top:1px}
+.plan-chevron{font-size:15px;color:#888780}
+.plan-prog-label{font-size:10px;color:#5F5E5A;margin-bottom:4px}
+.plan-prog-link{font-size:11px;font-weight:500;color:#A100FF}
+.prog-bar{height:3px;background:#E5E3DC;border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:#A100FF;border-radius:2px}
+
+.savings-card{margin-top:12px;padding:11px 14px;background:#fff;border:0.5px solid #D3D1C7;border-radius:10px}
+.savings-label{font-size:10px;color:#888780;letter-spacing:0.4px;font-weight:500}
+.savings-amt{font-size:17px;font-weight:500;margin-top:3px;color:#A100FF}
+.savings-sub{font-size:10px;color:#5F5E5A;margin-top:2px}
+
+.specialist-card{margin-top:10px;padding:10px 14px;background:#fff;border:0.5px dashed #B4B2A9;border-radius:10px;display:flex;align-items:center;gap:10px}
+.specialist-icon{font-size:19px;color:#5F5E5A}
+.specialist-body{flex:1}
+.specialist-title{font-size:11px;font-weight:500;color:#2C2C2A}
+.specialist-sub{font-size:10px;color:#888780;margin-top:1px}
+
+/* MORE */
+.profile-card{padding:12px;background:#fff;border:0.5px solid #D3D1C7;border-radius:10px;display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.profile-info{flex:1}
+.profile-name{font-size:13px;font-weight:500;color:#2C2C2A}
+.profile-sub{font-size:10px;color:#888780;margin-top:1px}
+.menu-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:0.5px solid #D3D1C7;cursor:pointer}
+.menu-row:last-child{border-bottom:none}
+.menu-row:hover{background:#fff}
+.menu-icon{width:30px;height:30px;border-radius:8px;background:#fff;color:#5F5E5A;display:flex;align-items:center;justify-content:center;font-size:15px;border:0.5px solid #D3D1C7}
+.menu-text{flex:1;font-size:12px;color:#2C2C2A}
+.menu-chevron{font-size:14px;color:#888780}
+.menu-danger{color:#5F5E5A}
+
+/* NAV */
+.nav{display:flex;border-top:0.5px solid #D3D1C7;background:#FAFAFA;flex-shrink:0}
+.nav-btn{flex:1;background:transparent;border:none;padding:9px 0 11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:10px;color:#888780;font-family:inherit;transition:color 0.15s}
+.nav-btn.active{color:#A100FF}
+.nav-btn:hover{color:#2C2C2A}
+.nav-btn.active:hover{color:#A100FF}
+.nav-btn i{font-size:20px}
+
+@media (max-width:400px){.phone{width:308px}}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Meridian — unified SG-MY banking</h1>
+  <p>Customer journey prototype showing a single-app view for a dual-resident with banking needs across Singapore and Malaysia. Tap the bottom nav or the dots above the phone to switch screens. The Move screen accepts amount input with live FX conversion.</p>
+  <div class="hint">5 screens · Tap bottom tabs or step dots to navigate · Try editing the amount on Move</div>
+</div>
+
+<div class="proto-wrap">
+  <div class="step-row">
+    <button class="step-dot active" data-s="home" onclick="show('home')" aria-label="Screen 1: Home"></button>
+    <button class="step-dot" data-s="accounts" onclick="show('accounts')" aria-label="Screen 2: Accounts"></button>
+    <button class="step-dot" data-s="move" onclick="show('move')" aria-label="Screen 3: Move"></button>
+    <button class="step-dot" data-s="plan" onclick="show('plan')" aria-label="Screen 4: Plan"></button>
+    <button class="step-dot" data-s="more" onclick="show('more')" aria-label="Screen 5: More"></button>
+    <span class="step-label" id="step-label">1 of 5 — Home</span>
+  </div>
+
+<div class="phone">
+  <div class="status">
+    <span>9:41</span>
+    <span class="status-icons"><i class="ti ti-signal-4g"></i><i class="ti ti-wifi"></i><i class="ti ti-battery-3"></i></span>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="s-home">
+    <div class="greet-row">
+      <div class="greet">
+        <div class="avatar">WM</div>
+        <div>
+          <div class="greet-text-sm">Good evening</div>
+          <div class="greet-text-lg">Wei Ming</div>
+        </div>
+      </div>
+      <button class="icon-btn" aria-label="Notifications"><i class="ti ti-bell"></i></button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-label">TOTAL ACROSS MARKETS</div>
+      <div class="hero-num">S$284,750</div>
+      <div class="hero-delta"><i class="ti ti-arrow-up-right"></i>+S$1,240 this month</div>
+    </div>
+
+    <div class="acct-mini">
+      <div class="acct-mini-card">
+        <div class="acct-mini-label">SGD · SINGAPORE</div>
+        <div class="acct-mini-amt">S$32,450</div>
+        <div class="acct-mini-sub">Salary saver</div>
+      </div>
+      <div class="acct-mini-card">
+        <div class="acct-mini-label">MYR · MALAYSIA</div>
+        <div class="acct-mini-amt">RM 18,920</div>
+        <div class="acct-mini-sub">Savings</div>
+      </div>
+    </div>
+
+    <div class="quick">
+      <button class="quick-btn" onclick="show('move')">
+        <div class="quick-icon"><i class="ti ti-arrows-up-down"></i></div>
+        <span class="quick-label">Move</span>
+      </button>
+      <button class="quick-btn" onclick="show('move')">
+        <div class="quick-icon"><i class="ti ti-refresh"></i></div>
+        <span class="quick-label">Convert</span>
+      </button>
+      <button class="quick-btn">
+        <div class="quick-icon"><i class="ti ti-qrcode"></i></div>
+        <span class="quick-label">Pay</span>
+      </button>
+      <button class="quick-btn" onclick="show('plan')">
+        <div class="quick-icon"><i class="ti ti-target"></i></div>
+        <span class="quick-label">Plan</span>
+      </button>
+    </div>
+
+    <div class="insight">
+      <div class="insight-label"><i class="ti ti-bulb" style="font-size:13px"></i>SMART INSIGHT</div>
+      <div class="insight-text">MYR balance is below your usual cushion. Top up RM 2,000 from SGD at today's rate?</div>
+      <a class="insight-link" onclick="show('move')">Set it up &rarr;</a>
+    </div>
+
+    <div class="activity-head">
+      <h3>Recent activity</h3>
+      <a href="#" class="activity-link">See all</a>
+    </div>
+    <div style="margin-top:4px">
+      <div class="txn">
+        <div class="txn-icon"><i class="ti ti-arrow-down"></i></div>
+        <div class="txn-body">
+          <div class="txn-name">Salary — Acme Pte Ltd</div>
+          <div class="txn-time">Today, 9:00am</div>
+        </div>
+        <div class="txn-amt pos">+S$5,200</div>
+      </div>
+      <div class="txn">
+        <div class="txn-icon"><i class="ti ti-gas-station"></i></div>
+        <div class="txn-body">
+          <div class="txn-name">Petronas, Johor Bahru</div>
+          <div class="txn-time">Yesterday</div>
+        </div>
+        <div class="txn-amt">−RM 180</div>
+      </div>
+      <div class="txn">
+        <div class="txn-icon"><i class="ti ti-school"></i></div>
+        <div class="txn-body">
+          <div class="txn-name">NUS — tuition payment</div>
+          <div class="txn-time">2 days ago</div>
+        </div>
+        <div class="txn-amt">−S$8,500</div>
+      </div>
+      <div class="txn">
+        <div class="txn-icon"><i class="ti ti-heart"></i></div>
+        <div class="txn-body">
+          <div class="txn-name">From mum</div>
+          <div class="txn-time">3 days ago</div>
+        </div>
+        <div class="txn-amt pos">+RM 5,000</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNTS -->
+  <div class="screen" id="s-accounts">
+    <h2 class="title">Your accounts</h2>
+    <div class="subtitle">Net worth S$284,750</div>
+
+    <div class="chip-row">
+      <span class="chip on">All</span>
+      <span class="chip">SGD</span>
+      <span class="chip">MYR</span>
+      <span class="chip">Wealth</span>
+      <span class="chip">Loans</span>
+    </div>
+
+    <div class="acct">
+      <div class="acct-icon"><i class="ti ti-pig-money"></i></div>
+      <div class="acct-body">
+        <div class="acct-name">SGD savings</div>
+        <div class="acct-sub">Meridian Singapore · 1234</div>
+      </div>
+      <div class="acct-amt"><div class="acct-amt-num">S$32,450</div></div>
+    </div>
+
+    <div class="acct">
+      <div class="acct-icon"><i class="ti ti-pig-money"></i></div>
+      <div class="acct-body">
+        <div class="acct-name">MYR savings</div>
+        <div class="acct-sub">Meridian Malaysia · 5678</div>
+      </div>
+      <div class="acct-amt"><div class="acct-amt-num">RM 18,920</div></div>
+    </div>
+
+    <div class="acct">
+      <div class="acct-icon"><i class="ti ti-chart-line"></i></div>
+      <div class="acct-body">
+        <div class="acct-name">Wealth portfolio</div>
+        <div class="acct-sub">Multi-currency · 12 holdings</div>
+      </div>
+      <div class="acct-amt">
+        <div class="acct-amt-num">S$185,000</div>
+        <div style="font-size:10px;color:#A100FF">+0.8% today</div>
+      </div>
+    </div>
+
+    <div class="acct">
+      <div class="acct-icon"><i class="ti ti-chart-pie"></i></div>
+      <div class="acct-body">
+        <div class="acct-name">MYR wealth account</div>
+        <div class="acct-sub">Meridian Malaysia · 9012</div>
+      </div>
+      <div class="acct-amt"><div class="acct-amt-num">RM 65,800</div></div>
+    </div>
+
+    <div class="acct">
+      <div class="acct-icon"><i class="ti ti-home"></i></div>
+      <div class="acct-body">
+        <div class="acct-name">MY property loan</div>
+        <div class="acct-sub">Johor Bahru · 18 yrs left</div>
+      </div>
+      <div class="acct-amt"><div class="acct-amt-num">−RM 245,000</div></div>
+    </div>
+
+    <button class="add-btn"><i class="ti ti-plus" style="font-size:13px;vertical-align:-2px;margin-right:5px"></i>Add a product</button>
+  </div>
+
+  <!-- MOVE -->
+  <div class="screen" id="s-move">
+    <h2 class="title" style="margin-bottom:10px">Move money</h2>
+
+    <div class="chip-row" style="margin-bottom:12px">
+      <span class="chip on">Between mine</span>
+      <span class="chip">To someone</span>
+      <span class="chip">Pay bill</span>
+    </div>
+
+    <div class="transfer-card">
+      <div class="transfer-label">FROM</div>
+      <div class="transfer-row">
+        <div class="transfer-icon"><i class="ti ti-pig-money"></i></div>
+        <div>
+          <div class="transfer-name">SGD savings</div>
+          <div class="transfer-avail">S$32,450 available</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="transfer-arrow"><div class="transfer-arrow-icon"><i class="ti ti-arrow-down"></i></div></div>
+
+    <div class="transfer-card">
+      <div class="transfer-label">TO</div>
+      <div class="transfer-row">
+        <div class="transfer-icon"><i class="ti ti-pig-money"></i></div>
+        <div>
+          <div class="transfer-name">MYR savings</div>
+          <div class="transfer-avail">RM 18,920 available</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="amt-card">
+      <div class="amt-row">
+        <span class="amt-sm">You send</span>
+        <span class="amt-sm">SGD</span>
+      </div>
+      <div class="amt-input-row">
+        <span class="amt-prefix">S$</span>
+        <input type="number" id="fx-amt" value="1000" step="50" min="0" class="fx-input">
+      </div>
+      <div class="amt-divider"></div>
+      <div class="amt-row" style="margin-bottom:6px">
+        <span class="amt-sm">They receive</span>
+        <span class="amt-sm">MYR</span>
+      </div>
+      <div class="amt-receive" id="fx-out">RM 3,453.00</div>
+    </div>
+
+    <div class="rate-card">
+      <div class="rate-row">
+        <span>Today's rate</span>
+        <span class="rate-num">1 SGD = 3.4530 MYR</span>
+      </div>
+      <div class="rate-sub">
+        <span>0.12% spread</span>
+        <span>Saves S$1.30 vs market avg</span>
+      </div>
+    </div>
+
+    <div class="lock-row">
+      <div>
+        <div class="lock-title">Lock this rate for 30 days</div>
+        <div class="lock-sub">Useful for planned payments</div>
+      </div>
+      <div class="toggle"><div class="toggle-dot"></div></div>
+    </div>
+
+    <button class="cta">Confirm transfer</button>
+  </div>
+
+  <!-- PLAN -->
+  <div class="screen" id="s-plan">
+    <h2 class="title">Your cross-border journey</h2>
+    <div class="subtitle">Tools designed for life events that span SG and MY</div>
+
+    <div class="plan">
+      <div class="plan-head">
+        <div class="plan-icon"><i class="ti ti-home-2"></i></div>
+        <div class="plan-body">
+          <div class="plan-name">Buying property in Malaysia</div>
+          <div class="plan-desc">FX locking, cross-border mortgage, auto-payments</div>
+        </div>
+        <i class="ti ti-chevron-right plan-chevron"></i>
+      </div>
+      <div class="plan-prog-label">3 of 5 steps complete</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:60%"></div></div>
+    </div>
+
+    <div class="plan">
+      <div class="plan-head">
+        <div class="plan-icon"><i class="ti ti-sun"></i></div>
+        <div class="plan-body">
+          <div class="plan-name">Retiring in Malaysia</div>
+          <div class="plan-desc">MM2H setup, monthly drawdown, estate planning</div>
+        </div>
+        <i class="ti ti-chevron-right plan-chevron"></i>
+      </div>
+      <div class="plan-prog-link">Start planning &rarr;</div>
+    </div>
+
+    <div class="plan">
+      <div class="plan-head">
+        <div class="plan-icon"><i class="ti ti-school"></i></div>
+        <div class="plan-body">
+          <div class="plan-name">Family education in Singapore</div>
+          <div class="plan-desc">Tuition payments, allowance, parent-child link</div>
+        </div>
+        <i class="ti ti-chevron-right plan-chevron"></i>
+      </div>
+      <div class="plan-prog-label">2 of 5 steps complete</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:40%"></div></div>
+    </div>
+
+    <div class="savings-card">
+      <div class="savings-label">CORRIDOR SAVINGS</div>
+      <div class="savings-amt">S$1,840</div>
+      <div class="savings-sub">saved this year vs banking with two separate providers</div>
+    </div>
+
+    <div class="specialist-card">
+      <i class="ti ti-headset specialist-icon"></i>
+      <div class="specialist-body">
+        <div class="specialist-title">Talk to a cross-border specialist</div>
+        <div class="specialist-sub">Free for plan customers</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MORE -->
+  <div class="screen" id="s-more">
+    <div class="profile-card">
+      <div class="avatar" style="width:40px;height:40px;font-size:13px">WM</div>
+      <div class="profile-info">
+        <div class="profile-name">Wei Ming Tan</div>
+        <div class="profile-sub">Member since 2019 · Emerging affluent</div>
+      </div>
+      <i class="ti ti-chevron-right menu-chevron"></i>
+    </div>
+
+    <div class="menu-row">
+      <div class="menu-icon"><i class="ti ti-credit-card"></i></div>
+      <span class="menu-text">My cards &amp; limits</span>
+      <i class="ti ti-chevron-right menu-chevron"></i>
+    </div>
+    <div class="menu-row">
+      <div class="menu-icon"><i class="ti ti-world"></i></div>
+      <span class="menu-text">Cross-border services</span>
+      <i class="ti ti-chevron-right menu-chevron"></i>
+    </div>
+    <div class="menu-row">
+      <div class="menu-icon"><i class="ti ti-chart-line"></i></div>
+      <span class="menu-text">Investments &amp; wealth</span>
+      <i class="ti ti-chevron-right menu-chevron"></i>
+    </div>
+    <div class="menu-row">
+      <div class="menu-icon"><i class="ti ti-shield-check"></i></div>
+      <span class="menu-text">Insurance</span>
+      <i class="ti ti-chevron-right menu-chevron"></i>
+    </div>
+    <div class="menu-row">
+      <div class="menu-icon"><i class="ti ti-lock"></i></div>
+      <span class="menu-text">Security &amp; devices</span>
+      <i class="ti ti-chevron-right menu-chevron"></i>
+    </div>
+    <div class="menu-row">
+      <div class="menu-icon"><i class="ti ti-settings"></i></div>
+      <span class="menu-text">Preferences</span>
+      <i class="ti ti-chevron-right menu-chevron"></i>
+    </div>
+    <div class="menu-row">
+      <div class="menu-icon"><i class="ti ti-help"></i></div>
+      <span class="menu-text">Help &amp; support</span>
+      <i class="ti ti-chevron-right menu-chevron"></i>
+    </div>
+    <div class="menu-row">
+      <div class="menu-icon"><i class="ti ti-logout"></i></div>
+      <span class="menu-text menu-danger">Log out</span>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" data-s="home" onclick="show('home')"><i class="ti ti-home"></i><span>Home</span></button>
+    <button class="nav-btn" data-s="accounts" onclick="show('accounts')"><i class="ti ti-credit-card"></i><span>Accounts</span></button>
+    <button class="nav-btn" data-s="move" onclick="show('move')"><i class="ti ti-arrows-exchange"></i><span>Move</span></button>
+    <button class="nav-btn" data-s="plan" onclick="show('plan')"><i class="ti ti-target"></i><span>Plan</span></button>
+    <button class="nav-btn" data-s="more" onclick="show('more')"><i class="ti ti-menu-2"></i><span>More</span></button>
+  </div>
+</div>
+</div>
+
+<script>
+const screenLabels = {home:'1 of 5 — Home', accounts:'2 of 5 — Accounts', move:'3 of 5 — Move', plan:'4 of 5 — Plan', more:'5 of 5 — More'};
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-'+id));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.s === id));
+  document.querySelectorAll('.step-dot').forEach(d => d.classList.toggle('active', d.dataset.s === id));
+  document.getElementById('step-label').textContent = screenLabels[id];
+  document.querySelectorAll('.screen').forEach(s => s.scrollTop = 0);
+}
+const fxAmt = document.getElementById('fx-amt');
+const fxOut = document.getElementById('fx-out');
+const fmt = new Intl.NumberFormat('en-MY', {minimumFractionDigits:2, maximumFractionDigits:2});
+if(fxAmt && fxOut){
+  fxAmt.addEventListener('input', () => {
+    const v = parseFloat(fxAmt.value) || 0;
+    fxOut.textContent = 'RM ' + fmt.format(v * 3.4530);
+  });
+}
+</script>
+</body>
+</html>
